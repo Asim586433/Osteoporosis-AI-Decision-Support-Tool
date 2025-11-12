@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osteoporosis AI Decision-Support Tool</title>
+    <style>
+        :root {
+            --primary: #2c7fb8;
+            --secondary: #7fcdbb;
+            --accent: #edf8b1;
+            --dark: #253237;
+            --light: #f8f9fa;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px 0;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        
+        nav ul li a:hover {
+            opacity: 0.8;
+        }
+        
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 25px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background-color: #236fa1;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #6bb8a5;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+        
+        .checkbox-item input {
+            width: auto;
+            margin-right: 8px;
+        }
+        
+        .slider-container {
+            margin-top: 10px;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+        
+        .slider-value {
+            text-align: center;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+        
+        .recommendations {
+            display: none;
+        }
+        
+        .treatment-card {
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: var(--light);
+        }
+        
+        .treatment-card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .pros-cons {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .pros, .cons {
+            flex: 1;
+        }
+        
+        .pros ul, .cons ul {
+            list-style-type: none;
+        }
+        
+        .pros li:before {
+            content: "✓ ";
+            color: var(--success);
+            font-weight: bold;
+        }
+        
+        .cons li:before {
+            content: "✗ ";
+            color: var(--danger);
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #ddd;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav ul {
+                margin-top: 15px;
+                justify-content: center;
+            }
+            
+            .pros-cons {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">OsteoAI Decision Support</div>
+                <nav>
+                    <ul>
+                        <li><a href="#patient-input">Patient Input</a></li>
+                        <li><a href="#preferences">Preferences</a></li>
+                        <li><a href="#results">Results</a></li>
+                        <li><a href="#about">About</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="hero">
+            <h1>Osteoporosis Treatment Decision Support</h1>
+            <p>Combining clinical guidelines with patient preferences to recommend personalized osteoporosis treatment options.</p>
+            <a href="#patient-input" class="btn">Get Started</a>
+        </section>
+
+        <section id="patient-input" class="card">
+            <h2>Patient Information</h2>
+            <form id="patient-form">
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" name="age" min="40" max="100" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Fracture History</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="hip-fracture" name="fracture" value="hip">
+                            <label for="hip-fracture">Hip Fracture</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="vertebral-fracture" name="fracture" value="vertebral">
+                            <label for="vertebral-fracture">Vertebral Fracture</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="other-fracture" name="fracture" value="other">
+                            <label for="other-fracture">Other Major Osteoporotic Fracture</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bone-density">Bone Mineral Density T-Score</label>
+                    <input type="number" id="bone-density" name="bone-density" step="0.1" min="-4.0" max="0.0" required>
+                    <small>Enter a value between -4.0 and 0.0 (e.g., -2.5)</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="risk-factors">Additional Risk Factors</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="family-history" name="risk-factors" value="family">
+                            <label for="family-history">Family History of Osteoporosis</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="steroid-use" name="risk-factors" value="steroid">
+                            <label for="steroid-use">Long-term Steroid Use</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="smoking" name="risk-factors" value="smoking">
+                            <label for="smoking">Current Smoking</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="alcohol" name="risk-factors" value="alcohol">
+                            <label for="alcohol">Excessive Alcohol Consumption</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" id="next-to-preferences" class="btn">Next: Treatment Preferences</button>
+            </form>
+        </section>
+
+        <section id="preferences" class="card" style="display: none;">
+            <h2>Treatment Preferences</h2>
+            <p>Please indicate the importance of each factor in your treatment decision:</p>
+            
+            <div class="form-group">
+                <label for="efficacy">Treatment Efficacy (Fracture Risk Reduction)</label>
+                <div class="slider-container">
+                    <input type="range" min="1" max="5" value="3" class="slider" id="efficacy">
+                    <div class="slider-value">
+                        <span id="efficacy-value">Medium Importance</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="side-effects">Minimizing Side Effects</label>
+                <div class="slider-container">
+                    <input type="range" min="1" max="5" value="3" class="slider" id="side-effects">
+                    <div class="slider-value">
+                        <span id="side-effects-value">Medium Importance</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="convenience">Convenience of Administration</label>
+                <div class="slider-container">
+                    <input type="range" min="1" max="5" value="3" class="slider" id="convenience">
+                    <div class="slider-value">
+                        <span id="convenience-value">Medium Importance</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="cost">Cost Considerations</label>
+                <div class="slider-container">
+                    <input type="range" min="1" max="5" value="3" class="slider" id="cost">
+                    <div class="slider-value">
+                        <span id="cost-value">Medium Importance</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="button" id="generate-recommendations" class="btn">Generate Recommendations</button>
+            <button type="button" id="back-to-patient" class="btn btn-secondary">Back to Patient Info</button>
+        </section>
+
+        <section id="results" class="card recommendations">
+            <h2>Recommended Treatment Options</h2>
+            <p>Based on clinical guidelines and your preferences, here are your personalized treatment recommendations:</p>
+            
+            <div id="recommendations-container">
+                <!-- Treatment recommendations will be inserted here -->
+            </div>
+            
+            <div class="form-group">
+                <button type="button" id="download-results" class="btn">Download Results</button>
+                <button type="button" id="start-over" class="btn btn-secondary">Start Over</button>
+            </div>
+        </section>
+
+        <section id="about" class="card">
+            <h2>About This Tool</h2>
+            <p>This Osteoporosis AI Decision-Support Tool combines clinical guidelines with patient preferences to help patients and clinicians make more informed choices about osteoporosis medicines.</p>
+            <p>The tool processes patient inputs (diagnosis, fracture history, preferences) through guideline-based logic to output recommended treatment options with their respective pros and cons.</p>
+            <p>This MVP is designed as a research demonstration and foundation for future development.</p>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Osteoporosis AI Decision-Support Tool MVP | For Research and Demonstration Purposes</p>
+            <p>Completed by November 5, 2025</p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const patientInputSection = document.getElementById('patient-input');
+        const preferencesSection = document.getElementById('preferences');
+        const resultsSection = document.getElementById('results');
+        const nextToPreferencesBtn = document.getElementById('next-to-preferences');
+        const backToPatientBtn = document.getElementById('back-to-patient');
+        const generateRecommendationsBtn = document.getElementById('generate-recommendations');
+        const downloadResultsBtn = document.getElementById('download-results');
+        const startOverBtn = document.getElementById('start-over');
+        const recommendationsContainer = document.getElementById('recommendations-container');
+        
+        // Slider value displays
+        const efficacySlider = document.getElementById('efficacy');
+        const efficacyValue = document.getElementById('efficacy-value');
+        const sideEffectsSlider = document.getElementById('side-effects');
+        const sideEffectsValue = document.getElementById('side-effects-value');
+        const convenienceSlider = document.getElementById('convenience');
+        const convenienceValue = document.getElementById('convenience-value');
+        const costSlider = document.getElementById('cost');
+        const costValue = document.getElementById('cost-value');
+        
+        // Treatment data
+        const treatments = [
+            {
+                name: "Bisphosphonates (Oral)",
+                matchScore: 85,
+                pros: [
+                    "Proven efficacy in reducing fracture risk",
+                    "Available in generic forms (lower cost)",
+                    "Well-established safety profile"
+                ],
+                cons: [
+                    "Must be taken on empty stomach with water",
+                    "Potential for GI side effects",
+                    "Rare risk of atypical femur fractures"
+                ],
+                administration: "Weekly or monthly oral tablet",
+                cost: "Low to moderate"
+            },
+            {
+                name: "Bisphosphonates (IV)",
+                matchScore: 75,
+                pros: [
+                    "High efficacy for fracture reduction",
+                    "No GI side effects",
+                    "Convenient quarterly or yearly administration"
+                ],
+                cons: [
+                    "Requires clinic/hospital visit for infusion",
+                    "Potential for flu-like symptoms after infusion",
+                    "Higher cost than oral options"
+                ],
+                administration: "Quarterly or yearly intravenous infusion",
+                cost: "Moderate to high"
+            },
+            {
+                name: "RANK Ligand Inhibitor",
+                matchScore: 90,
+                pros: [
+                    "Very high efficacy for fracture reduction",
+                    "Convenient twice-yearly subcutaneous injection",
+                    "Well-tolerated with few side effects"
+                ],
+                cons: [
+                    "Higher cost than bisphosphonates",
+                    "Rare risk of skin infections at injection site",
+                    "Potential for hypocalcemia"
+                ],
+                administration: "Twice-yearly subcutaneous injection",
+                cost: "High"
+            },
+            {
+                name: "SERM (Selective Estrogen Receptor Modulator)",
+                matchScore: 65,
+                pros: [
+                    "Reduces vertebral fracture risk",
+                    "May have beneficial effects on breast cancer risk",
+                    "Oral administration"
+                ],
+                cons: [
+                    "Does not reduce non-vertebral fracture risk",
+                    "Increased risk of blood clots",
+                    "Hot flashes may occur"
+                ],
+                administration: "Daily oral tablet",
+                cost: "Low to moderate"
+            },
+            {
+                name: "Anabolic Agent",
+                matchScore: 80,
+                pros: [
+                    "Very high efficacy, especially for vertebral fractures",
+                    "Bone-building rather than just preventing loss",
+                    "Recommended for high-risk patients"
+                ],
+                cons: [
+                    "Daily subcutaneous injection for 2 years",
+                    "Higher cost than other options",
+                    "Requires subsequent antiresorptive therapy"
+                ],
+                administration: "Daily subcutaneous injection for 2 years",
+                cost: "Very high"
+            }
+        ];
+        
+        // Event Listeners
+        nextToPreferencesBtn.addEventListener('click', showPreferencesSection);
+        backToPatientBtn.addEventListener('click', showPatientInputSection);
+        generateRecommendationsBtn.addEventListener('click', generateRecommendations);
+        downloadResultsBtn.addEventListener('click', downloadResults);
+        startOverBtn.addEventListener('click', startOver);
+        
+        // Slider value updates
+        efficacySlider.addEventListener('input', updateSliderValue);
+        sideEffectsSlider.addEventListener('input', updateSliderValue);
+        convenienceSlider.addEventListener('input', updateSliderValue);
+        costSlider.addEventListener('input', updateSliderValue);
+        
+        // Initialize slider values
+        updateSliderValue();
+        
+        // Functions
+        function showPreferencesSection() {
+            // Validate patient form before proceeding
+            const patientForm = document.getElementById('patient-form');
+            if (!patientForm.checkValidity()) {
+                patientForm.reportValidity();
+                return;
+            }
+            
+            patientInputSection.style.display = 'none';
+            preferencesSection.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+        
+        function showPatientInputSection() {
+            preferencesSection.style.display = 'none';
+            patientInputSection.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+        
+        function updateSliderValue() {
+            const sliderValues = {
+                1: "Not Important",
+                2: "Slightly Important",
+                3: "Medium Importance",
+                4: "Important",
+                5: "Very Important"
+            };
+            
+            efficacyValue.textContent = sliderValues[efficacySlider.value];
+            sideEffectsValue.textContent = sliderValues[sideEffectsSlider.value];
+            convenienceValue.textContent = sliderValues[convenienceSlider.value];
+            costValue.textContent = sliderValues[costSlider.value];
+        }
+        
+        function generateRecommendations() {
+            // Get patient data
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const boneDensity = parseFloat(document.getElementById('bone-density').value);
+            
+            // Get fracture history
+            const fractureCheckboxes = document.querySelectorAll('input[name="fracture"]:checked');
+            const fractures = Array.from(fractureCheckboxes).map(cb => cb.value);
+            
+            // Get risk factors
+            const riskCheckboxes = document.querySelectorAll('input[name="risk-factors"]:checked');
+            const riskFactors = Array.from(riskCheckboxes).map(cb => cb.value);
+            
+            // Get preference values
+            const efficacyPref = parseInt(efficacySlider.value);
+            const sideEffectsPref = parseInt(sideEffectsSlider.value);
+            const conveniencePref = parseInt(convenienceSlider.value);
+            const costPref = parseInt(costSlider.value);
+            
+            // Calculate match scores based on patient data and preferences
+            treatments.forEach(treatment => {
+                // Base score adjustments based on patient factors
+                let score = 50; // Base score
+                
+                // Age adjustments
+                if (age > 75 && treatment.name.includes("Anabolic")) {
+                    score += 10; // Prefer anabolic agents for older patients
+                }
+                
+                // Fracture history adjustments
+                if (fractures.includes("vertebral") && treatment.name.includes("Anabolic")) {
+                    score += 15; // Strong preference for anabolic agents with vertebral fractures
+                }
+                
+                // Bone density adjustments
+                if (boneDensity <= -2.5 && treatment.name.includes("RANK")) {
+                    score += 10; // Prefer high-efficacy treatments for severe osteoporosis
+                }
+                
+                // Preference-based adjustments
+                if (efficacyPref >= 4 && (treatment.name.includes("RANK") || treatment.name.includes("Anabolic"))) {
+                    score += 10; // High efficacy preference
+                }
+                
+                if (sideEffectsPref >= 4 && !treatment.name.includes("Bisphosphonates (Oral)")) {
+                    score += 5; // High side effect concern
+                }
+                
+                if (conveniencePref >= 4 && (treatment.name.includes("IV") || treatment.name.includes("RANK"))) {
+                    score += 8; // High convenience preference
+                }
+                
+                if (costPref >= 4 && (treatment.name.includes("Bisphosphonates") || treatment.name.includes("SERM"))) {
+                    score += 10; // High cost concern
+                }
+                
+                // Ensure score is within bounds
+                treatment.matchScore = Math.min(100, Math.max(0, score));
+            });
+            
+            // Sort treatments by match score
+            treatments.sort((a, b) => b.matchScore - a.matchScore);
+            
+            // Display recommendations
+            displayRecommendations();
+            
+            // Show results section
+            preferencesSection.style.display = 'none';
+            resultsSection.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+        
+        function displayRecommendations() {
+            recommendationsContainer.innerHTML = '';
+            
+            treatments.forEach(treatment => {
+                const treatmentCard = document.createElement('div');
+                treatmentCard.className = 'treatment-card';
+                
+                treatmentCard.innerHTML = `
+                    <h3>${treatment.name}</h3>
+                    <div class="match-score">
+                        <p>Match Score: ${treatment.matchScore}%</p>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: ${treatment.matchScore}%"></div>
+                        </div>
+                    </div>
+                    <p><strong>Administration:</strong> ${treatment.administration}</p>
+                    <p><strong>Cost:</strong> ${treatment.cost}</p>
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>Benefits</h4>
+                            <ul>
+                                ${treatment.pros.map(pro => `<li>${pro}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>Considerations</h4>
+                            <ul>
+                                ${treatment.cons.map(con => `<li>${con}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                
+                recommendationsContainer.appendChild(treatmentCard);
+            });
+        }
+        
+        function downloadResults() {
+            // Create a text representation of the results
+            let resultsText = "Osteoporosis AI Decision Support Tool - Results\n";
+            resultsText += "Generated on: " + new Date().toLocaleDateString() + "\n\n";
+            
+            // Add patient information
+            resultsText += "PATIENT INFORMATION:\n";
+            resultsText += "Age: " + document.getElementById('age').value + "\n";
+            resultsText += "Gender: " + document.getElementById('gender').value + "\n";
+            resultsText += "Bone Density T-Score: " + document.getElementById('bone-density').value + "\n";
+            
+            // Add fracture history
+            const fractureCheckboxes = document.querySelectorAll('input[name="fracture"]:checked');
+            if (fractureCheckboxes.length > 0) {
+                resultsText += "Fracture History: ";
+                resultsText += Array.from(fractureCheckboxes).map(cb => {
+                    const label = document.querySelector(`label[for="${cb.id}"]`).textContent;
+                    return label;
+                }).join(", ");
+                resultsText += "\n";
+            }
+            
+            // Add risk factors
+            const riskCheckboxes = document.querySelectorAll('input[name="risk-factors"]:checked');
+            if (riskCheckboxes.length > 0) {
+                resultsText += "Risk Factors: ";
+                resultsText += Array.from(riskCheckboxes).map(cb => {
+                    const label = document.querySelector(`label[for="${cb.id}"]`).textContent;
+                    return label;
+                }).join(", ");
+                resultsText += "\n";
+            }
+            
+            resultsText += "\nTREATMENT PREFERENCES:\n";
+            resultsText += "Efficacy Importance: " + efficacyValue.textContent + "\n";
+            resultsText += "Side Effects Importance: " + sideEffectsValue.textContent + "\n";
+            resultsText += "Convenience Importance: " + convenienceValue.textContent + "\n";
+            resultsText += "Cost Importance: " + costValue.textContent + "\n\n";
+            
+            resultsText += "RECOMMENDED TREATMENT OPTIONS:\n\n";
+            
+            treatments.forEach((treatment, index) => {
+                resultsText += `${index + 1}. ${treatment.name} (Match: ${treatment.matchScore}%)\n`;
+                resultsText += `   Administration: ${treatment.administration}\n`;
+                resultsText += `   Cost: ${treatment.cost}\n`;
+                resultsText += `   Benefits:\n`;
+                treatment.pros.forEach(pro => {
+                    resultsText += `     - ${pro}\n`;
+                });
+                resultsText += `   Considerations:\n`;
+                treatment.cons.forEach(con => {
+                    resultsText += `     - ${con}\n`;
+                });
+                resultsText += "\n";
+            });
+            
+            // Create a Blob and download link
+            const blob = new Blob([resultsText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'osteoporosis_treatment_recommendations.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        function startOver() {
+            // Reset form
+            document.getElementById('patient-form').reset();
+            
+            // Reset sliders
+            efficacySlider.value = 3;
+            sideEffectsSlider.value = 3;
+            convenienceSlider.value = 3;
+            costSlider.value = 3;
+            updateSliderValue();
+            
+            // Show patient input section
+            resultsSection.style.display = 'none';
+            patientInputSection.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
